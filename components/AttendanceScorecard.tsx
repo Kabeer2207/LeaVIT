@@ -1,11 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import {
   AlertTriangle,
+  ArrowRight,
   CheckCircle2,
   RefreshCw,
   ShieldAlert,
+  TableProperties,
   X,
 } from "lucide-react";
 import type {
@@ -130,9 +133,27 @@ export function AttendanceScorecard({
         </div>
 
         {results.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500">
-            No subjects yet. Add courses in the Timetable tab or load the Winter
-            2026-27 preset.
+          <div className="rounded-xl border border-dashed border-indigo-200 bg-indigo-50/40 p-6 text-center space-y-3">
+            <div className="mx-auto h-10 w-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center">
+              <TableProperties className="h-5 w-5" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-slate-900">
+                Enter Your Timetable to Get Started
+              </h3>
+              <p className="text-xs text-slate-600 mt-1">
+                Your academic calendar is ready. Add your courses manually or
+                upload a VTOP timetable screenshot to calculate your 75%
+                attendance &amp; safe leaves.
+              </p>
+            </div>
+            <Link
+              href="/timetable"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 shadow-xs"
+            >
+              Add Your Timetable
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
         ) : (
           <div className="space-y-2.5">

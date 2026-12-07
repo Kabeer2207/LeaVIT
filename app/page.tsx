@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import {
   CalendarCheck2,
   RotateCcw,
@@ -32,6 +32,12 @@ export default function DashboardPage() {
     toggleUnplannedHoliday,
     updateSubjects,
   } = useAppData();
+
+  const activeTarget = targetOverride ?? state.subjects[0]?.target_percent ?? 75;
+  const [customInput, setCustomInput] = useState<string>(
+    activeTarget !== 75 ? String(activeTarget) : "74"
+  );
+  const [customMode, setCustomMode] = useState<boolean>(activeTarget !== 75);
 
   if (loading) {
     return (
@@ -68,7 +74,6 @@ export default function DashboardPage() {
   }
 
   const cal = state.calendar;
-  const activeTarget = targetOverride ?? state.subjects[0]?.target_percent ?? 75;
   const cutoffs = cal.exam_cutoffs ?? {
     cat1: "2026-12-14",
     cat2: "2027-02-04",
@@ -145,22 +150,60 @@ export default function DashboardPage() {
             })}
           </div>
 
-          {/* Target Threshold 74% vs 75% */}
-          <div className="inline-flex items-center rounded-xl border border-slate-200 bg-slate-50 p-1">
-            {[74, 75].map((pct) => (
-              <button
-                key={pct}
-                type="button"
-                onClick={() => void setTargetThreshold(pct as 74 | 75)}
-                className={`rounded-lg px-2.5 py-1 text-xs font-semibold cursor-pointer ${
-                  activeTarget === pct
-                    ? "bg-white text-slate-900 shadow-xs"
-                    : "text-slate-500 hover:text-slate-900"
-                }`}
-              >
-                {pct}% Target
-              </button>
-            ))}
+          {/* Target Threshold: 75% or Custom */}
+          <div className="inline-flex items-center rounded-xl border border-slate-200 bg-slate-50 p-1 gap-1">
+            <button
+              type="button"
+              onClick={() => {
+                setCustomMode(false);
+                void setTargetThreshold(75);
+              }}
+              className={`rounded-lg px-2.5 py-1 text-xs font-semibold cursor-pointer ${
+                !customMode && activeTarget === 75
+                  ? "bg-white text-slate-900 shadow-xs"
+                  : "text-slate-500 hover:text-slate-900"
+              }`}
+            >
+              75% Target
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setCustomMode(true);
+                const val = Number(customInput);
+                if (!Number.isNaN(val) && val >= 1 && val <= 100) {
+                  void setTargetThreshold(val);
+                }
+              }}
+              className={`rounded-lg px-2.5 py-1 text-xs font-semibold cursor-pointer ${
+                customMode || activeTarget !== 75
+                  ? "bg-white text-slate-900 shadow-xs"
+                  : "text-slate-500 hover:text-slate-900"
+              }`}
+            >
+              Custom
+            </button>
+            {(customMode || activeTarget !== 75) && (
+              <div className="flex items-center gap-0.5 pr-1.5">
+                <input
+                  type="number"
+                  min={1}
+                  max={100}
+                  step="0.5"
+                  value={customInput}
+                  onChange={(e) => {
+                    setCustomInput(e.target.value);
+                    const val = Number(e.target.value);
+                    if (!Number.isNaN(val) && val >= 1 && val <= 100) {
+                      void setTargetThreshold(val);
+                    }
+                  }}
+                  aria-label="Custom target percentage"
+                  className="w-14 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-xs font-semibold text-slate-900 tabular-nums"
+                />
+                <span className="text-xs font-semibold text-slate-500">%</span>
+              </div>
+            )}
           </div>
 
           {/* Avail Sectional Holidays Toggle */}

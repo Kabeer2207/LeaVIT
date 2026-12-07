@@ -42,7 +42,7 @@ interface AppDataContextValue {
   now: Date;
   todayIso: string;
   targetOverride: number | undefined;
-  setTargetThreshold: (target: 74 | 75) => Promise<void>;
+  setTargetThreshold: (target: number) => Promise<void>;
   summary: CalendarSummary | null;
   results: SubjectAttendanceResult[];
   loadPreset: () => Promise<void>;
@@ -166,10 +166,11 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
   }, [state.calendar, runMutation]);
 
   const setTargetThreshold = useCallback(
-    async (target: 74 | 75) => {
-      setTargetOverride(target);
+    async (target: number) => {
+      const clamped = Math.min(100, Math.max(1, Math.round(target * 100) / 100));
+      setTargetOverride(clamped);
       if (state.subjects.length > 0) {
-        await runMutation((curr) => updateAllSubjectsTarget(curr, target));
+        await runMutation((curr) => updateAllSubjectsTarget(curr, clamped));
       }
     },
     [state.subjects.length, runMutation]

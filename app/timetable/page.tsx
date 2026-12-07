@@ -257,6 +257,27 @@ export default function TimetablePage() {
       )}
 
       <div className="space-y-3">
+        {subjects.length === 0 && (
+          <div className="rounded-2xl border border-dashed border-indigo-200 bg-indigo-50/40 p-8 text-center space-y-3">
+            <h2 className="text-base font-bold text-slate-900">
+              Your timetable is empty
+            </h2>
+            <p className="text-xs text-slate-600 max-w-md mx-auto">
+              Add your courses one by one using <strong>Add Subject</strong>, or
+              upload your VTOP weekly timetable screenshot to auto-fill them.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={handleAddSubject}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 cursor-pointer"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Add Your First Subject
+              </button>
+            </div>
+          </div>
+        )}
         {subjects.map((subj) => {
           const isAnchored =
             Boolean(subj.anchor_date) &&

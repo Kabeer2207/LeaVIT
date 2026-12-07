@@ -2,7 +2,7 @@ import { createVitBhopalWinter2026Preset } from "./preset";
 import { createClient, isSupabaseConfigured } from "./supabase/client";
 import type { CalendarConfig, PlannedLeave, Subject } from "./types";
 
-const GUEST_STORAGE_KEY = "leavit_guest_state_v1";
+const GUEST_STORAGE_KEY = "leavit_guest_state_v2";
 
 export interface AppDataState {
   mode: "supabase" | "guest";
@@ -115,13 +115,13 @@ export async function loadAppState(): Promise<AppDataState> {
     }
   }
 
-  // Guest Mode (localStorage) — seed with Winter 2026-27 preset on first visit
+  // Guest Mode (localStorage) — seed with Winter 2026-27 calendar & clean-slate timetable
   let guest = readGuestStorage();
   if (!guest) {
     const preset = createVitBhopalWinter2026Preset();
     guest = {
       calendar: preset.calendar,
-      subjects: preset.subjects,
+      subjects: [],
       plannedLeaves: [],
     };
     writeGuestStorage(guest);
